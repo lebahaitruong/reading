@@ -227,7 +227,7 @@ export function renderPracticeView(container, ctx, localUi = {}) {
           <div class="pacing-summary-bar tabular-nums">
             <div class="pacing-stats">
               <span><strong>${pacingStats.totalWords}</strong> từ</span>
-              <span><strong style="color: #1D4ED8;">/</strong> Nghỉ nhẹ 0.4s: <strong>${pacingStats.shortPauses}</strong></span>
+              <span><strong style="color: var(--pause-short-ink);">/</strong> Nghỉ nhẹ 0.4s: <strong>${pacingStats.shortPauses}</strong></span>
               <span><strong style="color: var(--ok);">// Hít</strong> Lấy hơi sâu 1.0s: <strong>${pacingStats.breathPauses}</strong></span>
               <span>Thời lượng chuẩn (~132 WPM): <strong>~${pacingStats.idealSeconds} giây</strong></span>
             </div>

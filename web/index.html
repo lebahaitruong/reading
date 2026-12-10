@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0B1B3A">
+  <meta name="theme-color" content="#0B1B3A" id="meta-theme-color">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('oratorlab_state_v1');
+        var theme = raw ? (JSON.parse(raw).settings || {}).theme : 'system';
+        var resolved = (theme === 'light' || theme === 'dark')
+          ? theme
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = resolved;
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#070E1D' : '#0B1B3A');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
   <title>OratorLab — Luyện Thuyết Trình &amp; Bảo Vệ Khóa Luận</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +101,10 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-icon btn-sm" id="btn-theme-toggle" aria-label="Chuyển giao diện Sáng / Tối" title="Chuyển giao diện Sáng / Tối">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
           <button type="button" class="btn btn-soft btn-sm" id="btn-quick-add">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Thêm nội dung</span>
@@ -113,6 +133,15 @@
       </div>
 
       <div class="dialog-body">
+        <div class="field">
+          <label for="set-theme">Giao diện hiển thị (Sáng / Tối)</label>
+          <select id="set-theme" name="theme" class="select">
+            <option value="system">Tự động theo hệ thống</option>
+            <option value="light">Giao diện Sáng (Light)</option>
+            <option value="dark">Giao diện Tối (Dark)</option>
+          </select>
+        </div>
+
         <div class="field">
           <label for="set-accent">Giọng tiếng Anh nhận diện &amp; phát âm</label>
           <select id="set-accent" name="accent" class="select">

@@ -32,23 +32,23 @@
 }
 
 .btn-primary {
-  background: var(--navy-primary);
+  background: var(--btn-primary-bg);
   color: #FFFFFF;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--navy-hover);
+  background: var(--btn-primary-hover);
 }
 
 .btn-secondary {
   background: var(--surface);
   border-color: var(--navy-border);
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--navy-soft);
-  border-color: #B9CBE6;
+  border-color: var(--navy-border-strong);
 }
 
 .btn-soft {
@@ -67,7 +67,7 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #FFD8E0;
+  background: var(--miss-hover-bg);
 }
 
 .btn-icon {
@@ -87,14 +87,14 @@
   min-height: 48px;
   padding: 0.65rem 1.35rem;
   border-radius: var(--radius-pill);
-  background: var(--navy-deep);
+  background: var(--accent-solid);
   color: #FFFFFF;
   font-size: 0.95rem;
   box-shadow: 0 6px 18px rgba(11, 27, 58, 0.22);
 }
 
 .btn-mic:hover:not(:disabled) {
-  background: var(--navy-primary);
+  background: var(--accent-solid-hover);
 }
 
 .btn-mic.is-recording {
@@ -157,12 +157,12 @@
 
 .slide-pill:hover {
   background: var(--navy-soft);
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .slide-pill.is-active {
-  background: var(--navy-deep);
-  border-color: var(--navy-deep);
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
   color: #FFFFFF;
   font-weight: 600;
 }
@@ -228,7 +228,7 @@
 .script-slide-title {
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .script-cue {
@@ -287,14 +287,14 @@
 }
 
 .word-token.is-selected {
-  background: var(--navy-primary);
+  background: var(--btn-primary-bg);
   color: #FFFFFF;
 }
 
 .word-token.is-tts-active {
-  background: #DBEAFE;
-  color: var(--navy-deep);
-  border-color: #93C5FD;
+  background: var(--tts-active-bg);
+  color: var(--tts-active-ink);
+  border-color: var(--tts-active-border);
 }
 
 /* Pronunciation Match States (Color + Underline Style for Accessibility) */
@@ -352,8 +352,8 @@
   margin: 0 0.16rem;
   padding: 0.1rem 0.35rem 0.18rem;
   border-radius: var(--radius-md);
-  background: rgba(22, 58, 122, 0.06);
-  border: 1px solid rgba(22, 58, 122, 0.24);
+  background: var(--phrase-bg);
+  border: 1px solid var(--phrase-border);
   border-bottom: 2.5px solid var(--navy-primary);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -387,7 +387,7 @@
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--navy-primary);
-  background: #FFFFFF;
+  background: var(--phrase-gloss-bg);
   border: 1px solid var(--navy-border);
   border-radius: var(--radius-pill);
   padding: 0.08rem 0.55rem;
@@ -400,21 +400,21 @@
 }
 
 .phrase-unified-gloss:hover {
-  background: var(--navy-primary);
+  background: var(--btn-primary-bg);
   color: #FFFFFF;
-  border-color: var(--navy-primary);
+  border-color: var(--btn-primary-bg);
 }
 
 /* Multi-word Selection Highlight State */
 .word-token.is-range-start {
-  background: var(--navy-deep);
+  background: var(--accent-solid);
   color: #FFFFFF;
-  border-color: var(--navy-deep);
+  border-color: var(--accent-solid);
 }
 
 .word-token.is-range-picked {
-  background: #DBEAFE;
-  color: var(--navy-deep);
+  background: var(--tts-active-bg);
+  color: var(--tts-active-ink);
   border-color: var(--navy-accent);
 }
 
@@ -440,15 +440,15 @@
 }
 
 .pause-mark.is-short {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-  color: #1D4ED8;
+  background: var(--pause-short-bg);
+  border-color: var(--pause-short-border);
+  color: var(--pause-short-ink);
 }
 
 .pause-mark.is-breath {
-  background: #E6F7F5;
-  border-color: #99E2D8;
-  color: #0F766E;
+  background: var(--pause-breath-bg);
+  border-color: var(--pause-breath-border);
+  color: var(--pause-breath-ink);
 }
 
 .pause-mark svg {
@@ -513,8 +513,8 @@
   margin-bottom: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--navy-soft);
-  border: 1px solid #B9CBE6;
-  color: var(--navy-deep);
+  border: 1px solid var(--navy-border-strong);
+  color: var(--heading);
   font-size: 0.88rem;
   font-weight: 500;
 }
@@ -526,7 +526,7 @@
   border-radius: var(--radius-lg);
   background: var(--navy-soft);
   border-left: 4px solid var(--navy-primary);
-  color: var(--navy-deep);
+  color: var(--heading);
   font-size: 0.96rem;
   line-height: 1.65;
 }
@@ -602,7 +602,7 @@
   font-family: var(--font-mono);
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--heading);
   margin-top: 2px;
 }
 
@@ -678,7 +678,7 @@
 }
 
 .missed-chip:hover {
-  background: #FFD8E0;
+  background: var(--miss-hover-bg);
 }
 
 /* Word Inspector Popover */
@@ -710,7 +710,7 @@
 .popover-word {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .popover-ipa {
@@ -785,8 +785,8 @@
 }
 
 .qa-queue-item.is-active {
-  background: var(--navy-deep);
-  border-color: var(--navy-deep);
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
   color: #FFFFFF;
 }
 
@@ -843,7 +843,7 @@
 
 .chat-bubble.is-student {
   align-self: flex-end;
-  background: var(--navy-deep);
+  background: var(--accent-solid);
   color: #FFFFFF;
   border-top-right-radius: 4px;
 }
@@ -923,7 +923,7 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--navy-border);
   background: var(--surface);
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .rubric-pill.is-high {
@@ -982,7 +982,7 @@
 .field label {
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .field-hint {
@@ -1004,7 +1004,7 @@
 .input:focus, .textarea:focus, .select:focus {
   outline: none;
   border-color: var(--navy-primary);
-  box-shadow: 0 0 0 3px rgba(22, 58, 122, 0.14);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .textarea {
@@ -1047,7 +1047,7 @@
 .content-item-title {
   font-size: 1.02rem;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--heading);
 }
 
 .content-item-desc {
@@ -1083,7 +1083,8 @@
 .toast {
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  background: var(--navy-deep);
+  background: var(--toast-bg);
+  border: 1px solid var(--toast-border);
   color: #FFFFFF;
   font-size: 0.88rem;
   font-weight: 500;

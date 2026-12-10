@@ -5,6 +5,7 @@ import { showToast } from './toast.js';
 export function setupSettingsModal(ctx) {
   const dialog = document.getElementById('settings-dialog');
   const form = document.getElementById('settings-form');
+  const themeEl = document.getElementById('set-theme');
   const accentEl = document.getElementById('set-accent');
   const voiceEl = document.getElementById('set-voice');
   const apiKeyEl = document.getElementById('set-gemini-key');
@@ -26,6 +27,7 @@ export function setupSettingsModal(ctx) {
 
   const open = () => {
     const s = ctx.state.settings;
+    if (themeEl) themeEl.value = s.theme || 'system';
     accentEl.value = s.accent || 'en-US';
     populateVoices();
     apiKeyEl.value = s.geminiApiKey || '';
@@ -66,11 +68,13 @@ export function setupSettingsModal(ctx) {
 
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (themeEl) ctx.state.settings.theme = themeEl.value;
     ctx.state.settings.accent = accentEl.value;
     ctx.state.settings.voiceName = voiceEl.value;
     ctx.state.settings.geminiApiKey = apiKeyEl.value.trim();
     ctx.state.settings.geminiModel = modelEl.value;
     ctx.persist();
+    ctx.applyTheme?.();
     ctx.refreshAiStatus();
     close();
     showToast('Đã lưu cài đặt giọng nói & AI.', 'ok');

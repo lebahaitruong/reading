@@ -1,5 +1,5 @@
 :root {
-  /* Core Navy Palette */
+  /* Core Navy & Accent Palette */
   --navy-deep: #0B1B3A;
   --navy-elevated: #122752;
   --navy-primary: #163A7A;
@@ -8,6 +8,21 @@
   --navy-soft: #EAF1FB;
   --navy-soft-hover: #DCE7F8;
   --navy-border: #D5E0F0;
+  --navy-border-strong: #B9CBE6;
+
+  /* Semantic Surfaces & Text */
+  --heading: #0B1B3A;
+  --sidebar-bg: #0B1B3A;
+  --sidebar-elevated: #122752;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --topbar-bg: rgba(245, 248, 252, 0.9);
+  --backdrop-bg: rgba(11, 27, 58, 0.52);
+
+  --accent-solid: #0B1B3A;
+  --accent-solid-hover: #163A7A;
+  --btn-primary-bg: #163A7A;
+  --btn-primary-hover: #1F4D9E;
+  --focus-ring: rgba(22, 58, 122, 0.14);
 
   /* Neutrals */
   --canvas: #F5F8FC;
@@ -31,6 +46,27 @@
   --miss: #BE123C;
   --miss-bg: #FFEBEF;
   --miss-border: #F9B4C3;
+  --miss-hover-bg: #FFD8E0;
+
+  /* Pacing & Highlight Tokens */
+  --pause-short-bg: #EFF6FF;
+  --pause-short-border: #BFDBFE;
+  --pause-short-ink: #1D4ED8;
+  --pause-breath-bg: #E6F7F5;
+  --pause-breath-border: #99E2D8;
+  --pause-breath-ink: #0F766E;
+
+  --tts-active-bg: #DBEAFE;
+  --tts-active-border: #93C5FD;
+  --tts-active-ink: #0B1B3A;
+  --phrase-bg: rgba(22, 58, 122, 0.06);
+  --phrase-border: rgba(22, 58, 122, 0.24);
+  --phrase-gloss-bg: #FFFFFF;
+
+  --wave-peak: #163A7A;
+  --wave-base: #60A5FA;
+  --toast-bg: #0B1B3A;
+  --toast-border: transparent;
 
   /* Typography */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -68,6 +104,76 @@
   --z-toast: 100;
 }
 
+:root[data-theme="dark"] {
+  --navy-deep: #E2E8F0;
+  --navy-elevated: #172B52;
+  --navy-primary: #60A5FA;
+  --navy-hover: #3B82F6;
+  --navy-accent: #60A5FA;
+  --navy-soft: rgba(59, 130, 246, 0.16);
+  --navy-soft-hover: rgba(59, 130, 246, 0.26);
+  --navy-border: #243452;
+  --navy-border-strong: #374F7A;
+
+  --heading: #F1F5F9;
+  --sidebar-bg: #070E1D;
+  --sidebar-elevated: #132547;
+  --sidebar-border: rgba(148, 163, 184, 0.14);
+  --topbar-bg: rgba(11, 18, 34, 0.88);
+  --backdrop-bg: rgba(2, 6, 23, 0.72);
+
+  --accent-solid: #2563EB;
+  --accent-solid-hover: #3B82F6;
+  --btn-primary-bg: #2563EB;
+  --btn-primary-hover: #3B82F6;
+  --focus-ring: rgba(96, 165, 250, 0.24);
+
+  --canvas: #0B1222;
+  --surface: #111B2E;
+  --surface-subtle: #17243C;
+  --ink: #E2E8F0;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+  --ink-on-navy: #F8FAFC;
+  --ink-on-navy-muted: #94A3B8;
+
+  --ok: #34D399;
+  --ok-bg: rgba(16, 185, 129, 0.16);
+  --ok-border: rgba(52, 211, 153, 0.36);
+
+  --warn: #FBBF24;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-border: rgba(251, 191, 36, 0.36);
+
+  --miss: #FB7185;
+  --miss-bg: rgba(244, 63, 94, 0.16);
+  --miss-border: rgba(251, 113, 133, 0.36);
+  --miss-hover-bg: rgba(244, 63, 94, 0.26);
+
+  --pause-short-bg: rgba(59, 130, 246, 0.16);
+  --pause-short-border: rgba(96, 165, 250, 0.36);
+  --pause-short-ink: #93C5FD;
+  --pause-breath-bg: rgba(16, 185, 129, 0.16);
+  --pause-breath-border: rgba(52, 211, 153, 0.36);
+  --pause-breath-ink: #34D399;
+
+  --tts-active-bg: rgba(59, 130, 246, 0.28);
+  --tts-active-border: #60A5FA;
+  --tts-active-ink: #F8FAFC;
+  --phrase-bg: rgba(96, 165, 250, 0.12);
+  --phrase-border: rgba(96, 165, 250, 0.34);
+  --phrase-gloss-bg: #17243C;
+
+  --wave-peak: #93C5FD;
+  --wave-base: #3B82F6;
+  --toast-bg: #1E293B;
+  --toast-border: #334155;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -76,6 +182,10 @@ html {
   font-size: 16px;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @media (pointer: fine) {
@@ -92,12 +202,13 @@ body {
   background: var(--canvas);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(22, 58, 122, 0.14);
+  -webkit-tap-highlight-color: rgba(59, 130, 246, 0.18);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, h4 {
   margin: 0;
-  color: var(--navy-deep);
+  color: var(--heading);
   text-wrap: balance;
   letter-spacing: -0.02em;
 }
@@ -138,7 +249,7 @@ button {
   top: -100px;
   left: var(--space-4);
   z-index: 200;
-  background: var(--navy-deep);
+  background: var(--accent-solid);
   color: var(--ink-on-navy);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);

@@ -19,6 +19,30 @@ const aiStatusDot = document.getElementById('ai-status-dot');
 const aiStatusText = document.getElementById('ai-status-text');
 const badgeVocab = document.getElementById('badge-vocab');
 const badgeQa = document.getElementById('badge-qa');
+const themeToggleBtn = document.getElementById('btn-theme-toggle');
+const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function resolveTheme(pref) {
+  if (pref === 'light' || pref === 'dark') return pref;
+  return colorSchemeQuery.matches ? 'dark' : 'light';
+}
+
+function applyTheme() {
+  const pref = state.settings.theme || 'system';
+  const resolved = resolveTheme(pref);
+  document.documentElement.dataset.theme = resolved;
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', resolved === 'dark' ? '#070E1D' : '#0B1B3A');
+  }
+  if (themeToggleBtn) {
+    const isDark = resolved === 'dark';
+    const nextLabel = isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối';
+    themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    themeToggleBtn.setAttribute('aria-label', nextLabel);
+    themeToggleBtn.setAttribute('title', nextLabel);
+  }
+}
 
 // Native confirmation dialog helper
 function confirmAction({ title, message }) {
@@ -97,6 +121,7 @@ const ctx = {
   state,
   getActiveDeck,
   persist,
+  applyTheme,
   refreshAiStatus,
   refreshBadges,
   renderSidebarDecks,
@@ -160,6 +185,15 @@ document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
 document.getElementById('btn-open-settings')?.addEventListener('click', () => settingsModal.open());
 document.getElementById('btn-topbar-settings')?.addEventListener('click', () => settingsModal.open());
 document.getElementById('btn-quick-add')?.addEventListener('click', () => navigate('library', { subTab: 'decks' }));
+themeToggleBtn?.addEventListener('click', () => {
+  const current = resolveTheme(state.settings.theme || 'system');
+  state.settings.theme = current === 'dark' ? 'light' : 'dark';
+  persist();
+  applyTheme();
+});
+colorSchemeQuery.addEventListener('change', () => {
+  if ((state.settings.theme || 'system') === 'system') applyTheme();
+});
 
 document.getElementById('btn-mobile-menu')?.addEventListener('click', () => {
   sidebarEl.classList.add('is-open');
@@ -176,6 +210,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // Initialize
+applyTheme();
 refreshAiStatus();
 refreshBadges();
 renderSidebarDecks();

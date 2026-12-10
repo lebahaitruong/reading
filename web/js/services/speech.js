@@ -236,12 +236,16 @@ export class VoiceSession {
         const gap = 4;
         const barW = Math.max(3, (w - gap * (barCount - 1)) / barCount);
 
+        const styles = getComputedStyle(document.documentElement);
+        const wavePeak = styles.getPropertyValue('--wave-peak').trim() || '#163A7A';
+        const waveBase = styles.getPropertyValue('--wave-base').trim() || '#60A5FA';
+
         for (let i = 0; i < barCount; i++) {
           const val = dataArray[i] || 0;
           const barH = Math.max(4, (val / 255) * (h - 4));
           const x = i * (barW + gap);
           const y = (h - barH) / 2;
-          ctx.fillStyle = val > 130 ? '#163A7A' : '#60A5FA';
+          ctx.fillStyle = val > 130 ? wavePeak : waveBase;
           ctx.beginPath();
           ctx.roundRect(x, y, barW, barH, 3);
           ctx.fill();

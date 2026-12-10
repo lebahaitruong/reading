@@ -4,6 +4,7 @@ const STORAGE_KEY = 'oratorlab_state_v1';
 const CACHE_KEY = 'oratorlab_dict_cache_v1';
 
 const DEFAULT_SETTINGS = {
+  theme: 'system',
   accent: 'en-US',
   voiceName: '',
   speechRate: 0.95,

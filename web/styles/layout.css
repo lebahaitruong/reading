@@ -6,7 +6,7 @@
 
 /* Left Navy Lectern Sidebar */
 .sidebar {
-  background: var(--navy-deep);
+  background: var(--sidebar-bg);
   color: var(--ink-on-navy);
   display: flex;
   flex-direction: column;
@@ -16,7 +16,7 @@
   top: 0;
   height: 100dvh;
   overflow-y: auto;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid var(--sidebar-border);
   z-index: var(--z-sidebar);
 }
 
@@ -89,7 +89,7 @@
 }
 
 .nav-btn[aria-current="page"] {
-  background: var(--navy-elevated);
+  background: var(--sidebar-elevated);
   border-color: rgba(147, 197, 253, 0.28);
   color: #FFFFFF;
   font-weight: 600;
@@ -212,7 +212,7 @@
   top: 0;
   z-index: var(--z-sticky);
   min-height: var(--topbar-height);
-  background: rgba(245, 248, 252, 0.9);
+  background: var(--topbar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--navy-border);
   padding: var(--space-3) var(--space-6);
@@ -240,7 +240,7 @@
 .topbar-title {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--heading);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -261,6 +261,18 @@
   flex-shrink: 0;
 }
 
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
 .main-content {
   width: 100%;
   max-width: 1120px;
@@ -274,7 +286,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(11, 27, 58, 0.55);
+  background: var(--backdrop-bg);
   z-index: 35;
 }
 
@@ -297,7 +309,7 @@ dialog.app-dialog {
 }
 
 dialog.app-dialog::backdrop {
-  background: rgba(11, 27, 58, 0.52);
+  background: var(--backdrop-bg);
   backdrop-filter: blur(4px);
 }
 

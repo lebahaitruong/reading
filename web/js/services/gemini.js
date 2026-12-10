@@ -68,7 +68,7 @@ async function fetchWithTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
   }
 }
 
-async function callGemini({ apiKey, model = 'gemini-3.8-flash', prompt, expectJson = true }) {
+async function callGemini({ apiKey, model = 'gemini-3.8-flash', prompt, expectJson = true, temperature = 0.35 }) {
   if (!apiKey) {
     throw new Error('Chưa nhập Gemini API Key trong phần Cài đặt.');
   }
@@ -96,7 +96,7 @@ async function callGemini({ apiKey, model = 'gemini-3.8-flash', prompt, expectJs
         input: finalPrompt,
         store: false,
         generation_config: {
-          temperature: 0.35,
+          temperature,
           thinking_level: 'low'
         }
       })
@@ -138,7 +138,7 @@ async function callGemini({ apiKey, model = 'gemini-3.8-flash', prompt, expectJs
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: finalPrompt }] }],
       generationConfig: {
-        temperature: 0.35,
+        temperature,
         ...(expectJson ? { responseMimeType: 'application/json' } : {})
       }
     })
@@ -175,11 +175,12 @@ export async function translateWordWithGemini({ apiKey, model, word, sentence })
   return callGemini({
     apiKey,
     model,
-    prompt: `You are an English-Vietnamese academic pronunciation & translation tutor.
-Explain the word "${word}" in the context of this thesis presentation sentence:
+    temperature: 0.1,
+    prompt: `You are a precise English-Vietnamese academic translator.
+Translate the exact word "${word}" strictly according to its grammatical role and meaning inside this sentence:
 "${sentence}"
-Return strictly valid JSON with keys:
-- "vi": concise Vietnamese meaning in this context (2-6 words)
+Do not guess unrelated meanings. Return strictly valid JSON with keys:
+- "vi": exact Vietnamese meaning in this specific context (1-6 words)
 - "ipa": US IPA transcription like "/.../"
 - "pos": short part of speech (n, v, adj, adv, prep, etc.)
 - "tip": one short Vietnamese pronunciation tip (max 18 words)`
@@ -190,11 +191,12 @@ export async function translatePhraseWithGemini({ apiKey, model, phrase, sentenc
   return callGemini({
     apiKey,
     model,
-    prompt: `You are an English-Vietnamese academic thesis presentation coach.
-Translate the multi-word English phrase "${phrase}" as ONE cohesive contextual meaning inside this sentence:
+    temperature: 0.1,
+    prompt: `You are a precise English-Vietnamese academic translator.
+Translate the English phrase "${phrase}" strictly and faithfully according to its exact meaning inside this sentence:
 "${sentence}"
 Return strictly valid JSON with keys:
-- "vi": natural contextual Vietnamese meaning of the whole phrase (3-10 words)
+- "vi": exact, natural Vietnamese meaning of the whole phrase in this context (2-12 words)
 - "note": one short Vietnamese tip on stress, word linking, or breathing when pronouncing this phrase (max 22 words)`
   });
 }
@@ -203,8 +205,19 @@ export async function translateSentenceWithGemini({ apiKey, model, sentence }) {
   const data = await callGemini({
     apiKey,
     model,
-    prompt: `Translate the following academic presentation paragraph from English to natural, formal Vietnamese suitable for a university thesis defense.
-Paragraph: "${sentence}"
+    temperature: 0.1,
+    prompt: `You are an expert English-to-Vietnamese academic translator.
+Translate the following English text into accurate, faithful, natural Vietnamese.
+Rules:
+1. Preserve the exact meaning of every clause and sentence—do NOT omit, add, or paraphrase ideas.
+2. Preserve all numbers, percentages, metrics, symbols, and proper nouns accurately.
+3. Use standard Vietnamese academic/technical terminology (e.g., mô hình, tập dữ liệu, phương pháp đề xuất, độ chính xác, đánh giá).
+4. Keep paragraph breaks aligned with the source text.
+
+Source text:
+"""
+${sentence}
+"""
 Return strictly valid JSON: {"vi": "..."}`
   });
   return data.vi;

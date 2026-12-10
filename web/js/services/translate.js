@@ -70,14 +70,15 @@ export async function lookupWordAsync(rawWord, { sentence = '', settings = {} } 
 
     if (syncHit && syncHit.vi) return syncHit;
 
-    // Parallel free lookups: Free Dictionary API (IPA + POS) & MyMemory (EN -> VI)
+    // Parallel free lookups: Free Dictionary API (IPA + POS) & Google Translate NMT (primary + dictionary senses)
     let ipa = '';
     let pos = '';
     let vi = '';
 
-    const [dictRes, transRes] = await Promise.allSettled([
+    const gtxWordUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=${encodeURIComponent(key)}`;
+    const [dictRes, gtxRes] = await Promise.allSettled([
       fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`).then(r => r.ok ? r.json() : null),
-      fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(key)}&langpair=en|vi`).then(r => r.ok ? r.json() : null)
+      fetch(gtxWordUrl).then(r => r.ok ? r.json() : null)
     ]);
 
     if (dictRes.status === 'fulfilled' && Array.isArray(dictRes.value) && dictRes.value[0]) {
@@ -87,8 +88,33 @@ export async function lookupWordAsync(rawWord, { sentence = '', settings = {} } 
       pos = entry.meanings?.[0]?.partOfSpeech || '';
     }
 
-    if (transRes.status === 'fulfilled' && transRes.value?.responseData?.translatedText) {
-      vi = String(transRes.value.responseData.translatedText).trim();
+    if (gtxRes.status === 'fulfilled' && Array.isArray(gtxRes.value)) {
+      const data = gtxRes.value;
+      const primary = Array.isArray(data[0])
+        ? data[0].map(part => (Array.isArray(part) ? part[0] : '')).join('').trim()
+        : '';
+      const senses = [];
+      if (Array.isArray(data[1])) {
+        for (const group of data[1].slice(0, 2)) {
+          const gPos = group?.[0] ? `(${group[0]}) ` : '';
+          const terms = Array.isArray(group?.[1]) ? group[1].slice(0, 3).join(', ') : '';
+          if (terms) senses.push(`${gPos}${terms}`);
+        }
+      }
+      if (senses.length > 0) {
+        vi = senses.join(' • ');
+        if (!pos && data[1]?.[0]?.[0]) pos = String(data[1][0][0]);
+      } else if (primary && primary.toLowerCase() !== key.toLowerCase()) {
+        vi = primary;
+      }
+    }
+
+    if (!vi) {
+      try {
+        vi = await translateChunkWithMyMemory(key);
+      } catch {
+        // ignore fallback failure
+      }
     }
 
     const result = {
@@ -109,8 +135,18 @@ export async function lookupWordAsync(rawWord, { sentence = '', settings = {} } 
   }
 }
 
-function splitTextIntoChunks(text, maxLen = 900) {
-  const paragraphs = String(text || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+function normalizeEnglishForMT(text) {
+  return String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split(/\n{2,}/)
+    .map(para => para.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function splitTextIntoChunks(text, maxLen = 1600) {
+  const normalized = normalizeEnglishForMT(text);
+  const paragraphs = normalized.split(/\n{2,}/).filter(Boolean);
   const chunks = [];
   for (const para of paragraphs) {
     if (para.length <= maxLen) {
@@ -143,6 +179,16 @@ async function translateChunkWithGoogleFree(chunk) {
   return translated;
 }
 
+async function translateChunkWithLingva(chunk) {
+  const url = `https://lingva.ml/api/v1/en/vi/${encodeURIComponent(chunk)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Lingva HTTP ${res.status}`);
+  const data = await res.json();
+  const translated = String(data?.translation || '').trim();
+  if (!translated) throw new Error('Empty Lingva response');
+  return translated;
+}
+
 async function translateChunkWithMyMemory(chunk) {
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`;
   const res = await fetch(url);
@@ -171,10 +217,10 @@ async function translateWithBrowserBuiltIn(text) {
 }
 
 export async function translateParagraphAsync(enText, settings = {}) {
-  const clean = String(enText || '').trim();
+  const clean = normalizeEnglishForMT(enText);
   if (!clean) return '';
 
-  const cacheKey = `para:${clean.slice(0, 120)}:${clean.length}`;
+  const cacheKey = `para_v2:${clean.slice(0, 120)}:${clean.length}`;
   if (memCache[cacheKey] && !settings.forceRefresh) {
     return memCache[cacheKey];
   }
@@ -196,9 +242,9 @@ export async function translateParagraphAsync(enText, settings = {}) {
     }
   }
 
-  // 2. Primary 100% free translation for everyone (Google Translate public gtx endpoint, chunked for long scripts)
+  // 2. Primary 100% free Neural MT for everyone (Google Translate gtx, paragraph-preserving)
   try {
-    const chunks = splitTextIntoChunks(clean, 900);
+    const chunks = splitTextIntoChunks(clean, 1600);
     const translatedChunks = [];
     for (const chunk of chunks) {
       translatedChunks.push(await translateChunkWithGoogleFree(chunk));
@@ -209,10 +255,26 @@ export async function translateParagraphAsync(enText, settings = {}) {
       return joined;
     }
   } catch {
-    // fall through to next free provider
+    // fall through to Lingva NMT mirror
   }
 
-  // 3. Free fallback: MyMemory (chunked <= 450 chars, rejecting quota warning strings)
+  // 3. Free NMT mirror fallback: Lingva (Google NMT proxy)
+  try {
+    const chunks = splitTextIntoChunks(clean, 1200);
+    const translatedChunks = [];
+    for (const chunk of chunks) {
+      translatedChunks.push(await translateChunkWithLingva(chunk));
+    }
+    const joined = translatedChunks.join('\n\n').trim();
+    if (joined) {
+      persistCacheEntry(cacheKey, joined);
+      return joined;
+    }
+  } catch {
+    // fall through to MyMemory
+  }
+
+  // 4. Free fallback: MyMemory (chunked <= 450 chars, rejecting quota warning strings)
   try {
     const chunks = splitTextIntoChunks(clean, 450);
     const translatedChunks = [];
@@ -228,7 +290,7 @@ export async function translateParagraphAsync(enText, settings = {}) {
     // fall through to on-device browser translator
   }
 
-  // 4. Free on-device Chrome Translator API (if available)
+  // 5. Free on-device Chrome Translator API (if available)
   const localTranslated = await translateWithBrowserBuiltIn(clean);
   if (localTranslated) {
     persistCacheEntry(cacheKey, localTranslated);
@@ -273,23 +335,24 @@ export async function lookupPhraseAsync(rawPhrase, { sentence = '', settings = {
     return { ...localHit, source: 'local-phrase' };
   }
 
+  let onlinePhraseVi = '';
   try {
-    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|vi`);
-    if (res.ok) {
-      const data = await res.json();
-      const vi = data?.responseData?.translatedText?.trim();
-      if (vi) {
-        const entry = {
-          vi,
-          note: 'Đọc liền mạch cụm từ này trong một nhịp hơi để câu nói tự nhiên hơn.',
-          source: 'online'
-        };
-        persistCacheEntry(key, entry);
-        return entry;
-      }
-    }
+    onlinePhraseVi = await translateChunkWithGoogleFree(clean);
   } catch {
-    // offline fallback
+    try {
+      onlinePhraseVi = await translateChunkWithMyMemory(clean);
+    } catch {
+      // offline fallback
+    }
+  }
+  if (onlinePhraseVi) {
+    const entry = {
+      vi: onlinePhraseVi,
+      note: 'Đọc liền mạch cụm từ này trong một nhịp hơi để câu nói tự nhiên hơn.',
+      source: 'online'
+    };
+    persistCacheEntry(key, entry);
+    return entry;
   }
 
   // Offline composition fallback from word-level dictionary

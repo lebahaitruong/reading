@@ -1,0 +1,11 @@
+# Temporary & OS files
+tmp/
+tmp-academic/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local editor & env secrets (API keys stay in browser localStorage)
+.env
+.env.local
+*.log

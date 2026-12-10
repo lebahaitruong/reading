@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "exportedAt": "2026-11-29T09:00:00+07:00",
+  "note": "Dữ liệu mẫu Khóa luận Tốt nghiệp & Thuyết trình học thuật. Bạn có thể nhập file này vào trang web qua mục Thư viện -> Nhập JSON.",
+  "decks": [
+    {
+      "id": "thesis-defense-ai",
+      "title": "Graduation Thesis Defense: Smart Customer Analytics",
+      "topic": "Báo cáo Khóa luận Tốt nghiệp (Mẫu học thuật)",
+      "slides": [
+        {
+          "id": "slide-1",
+          "title": "1. Opening & Research Motivation",
+          "cue": "Nhìn hội đồng, mỉm cười, giữ tốc độ 125–140 từ/phút.",
+          "en": "Good morning, respected members of the thesis committee. Thank you for being here today. My name is Minh Anh, and I am honored to present my graduation thesis on predicting customer retention using interpretable machine learning models.",
+          "vi": "Chào buổi sáng kính thưa các thầy cô trong hội đồng khóa luận. Cảm ơn quý thầy cô đã có mặt hôm nay. Em tên là Minh Anh, và em rất vinh dự được trình bày khóa luận tốt nghiệp về dự đoán tỷ lệ giữ chân khách hàng bằng các mô hình học máy có thể giải thích được."
+        },
+        {
+          "id": "slide-2",
+          "title": "2. Problem Statement & Objectives",
+          "cue": "Nhấn mạnh từ khóa challenge, transparent, actionable.",
+          "en": "In modern digital commerce, retaining existing customers is significantly more cost-effective than acquiring new ones. However, many traditional algorithms act as black boxes. Therefore, our primary objective is to build a transparent framework that delivers both high accuracy and actionable business insights.",
+          "vi": "Trong thương mại số hiện đại, việc giữ chân khách hàng hiện tại tiết kiệm chi phí hơn đáng kể so với tìm kiếm khách hàng mới. Tuy nhiên, nhiều thuật toán truyền thống hoạt động như hộp đen. Do đó, mục tiêu chính của nghiên cứu là xây dựng một khung giải pháp minh bạch, vừa đạt độ chính xác cao vừa mang lại thông tin kinh doanh có thể hành động được."
+        }
+      ]
+    }
+  ]
+}

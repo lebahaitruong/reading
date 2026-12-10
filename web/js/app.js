@@ -1,4 +1,5 @@
 import { loadState, saveState } from './services/storage.js';
+import { configureSpeech } from './services/speech.js';
 import { renderPracticeView, cleanupPracticeView } from './ui/practiceView.js';
 import { renderDialogueView, cleanupDialogueView } from './ui/dialogueView.js';
 import { renderLibraryView } from './ui/libraryView.js';
@@ -210,6 +211,9 @@ window.addEventListener('hashchange', () => {
 });
 
 // Initialize
+configureSpeech({
+  getApiKey: () => state.settings.geminiApiKey || ''
+});
 applyTheme();
 refreshAiStatus();
 refreshBadges();

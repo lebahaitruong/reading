@@ -145,17 +145,23 @@
         <div class="field">
           <label for="set-accent">Giọng tiếng Anh nhận diện &amp; phát âm</label>
           <select id="set-accent" name="accent" class="select">
-            <option value="en-US">English (United States – en-US)</option>
-            <option value="en-GB">English (United Kingdom – en-GB)</option>
-            <option value="en-AU">English (Australia – en-AU)</option>
+            <option value="en-US">Tiếng Anh Mỹ (en-US) — Chuẩn phổ thông, dễ nghe nhất</option>
+            <option value="en-GB">Tiếng Anh Anh (en-GB) — Chuẩn IELTS &amp; học thuật</option>
+            <option value="en-AU">Tiếng Anh Úc (en-AU)</option>
+            <option value="en-CA">Tiếng Anh Canada (en-CA) — Rõ âm, tốc độ vừa phải</option>
+            <option value="en-SG">Tiếng Anh Singapore (en-SG) — Gần gũi Châu Á, rõ âm cuối</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="set-voice">Giọng đọc mẫu (Text-to-Speech trên máy)</label>
-          <select id="set-voice" name="voice" class="select">
-            <option value="">Tự động theo giọng đã chọn</option>
-          </select>
+          <label for="set-voice">Giọng đọc mẫu (Lọc ưu tiên dễ nghe cho người Việt)</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="set-voice" name="voice" class="select" style="flex: 1; min-width: 0;">
+              <option value="">Tự động chọn giọng dễ nghe nhất</option>
+            </select>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-preview-voice" title="Nghe thử giọng đang chọn">Nghe thử</button>
+          </div>
+          <p class="field-hint">Mẹo cho người Việt: Mở bằng <strong>Microsoft Edge</strong> để có sẵn miễn phí các giọng <em>Natural</em> cực rõ (Ava, Andrew, Aria, Sonia), hoặc nhập Gemini API Key bên dưới để mở khóa 8 giọng <strong>AI Studio (Gemini 3.8 TTS)</strong>.</p>
         </div>
 
         <hr style="border: 0; border-top: 1px solid var(--navy-border); margin: 4px 0;">

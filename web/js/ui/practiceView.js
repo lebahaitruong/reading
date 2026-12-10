@@ -2,13 +2,14 @@ import { ICONS } from './icons.js';
 import { tokenizeText, alignSpeechToTokens } from '../services/alignment.js';
 import { computePauseMap, getPacingStats } from '../services/pacing.js';
 import { lookupWordSync, hydrateMissingGlosses, translateParagraphAsync } from '../services/translate.js';
-import { VoiceSession, speakText, stopSpeaking } from '../services/speech.js';
+import { VoiceSession, speakText, stopSpeaking, buildVoiceSelectOptionsHtml } from '../services/speech.js';
 import { openWordInspector, openPhraseInspector, closeWordInspector, escapeHtml } from './wordInspector.js';
 import { showToast } from './toast.js';
 
 let activeVoiceSession = null;
 let timerInterval = null;
 let isTtsPlaying = false;
+let activeVoicesChangedHandler = null;
 
 export function cleanupPracticeView() {
   if (activeVoiceSession) {
@@ -18,6 +19,10 @@ export function cleanupPracticeView() {
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
+  }
+  if (activeVoicesChangedHandler && 'speechSynthesis' in window) {
+    window.speechSynthesis.removeEventListener?.('voiceschanged', activeVoicesChangedHandler);
+    activeVoicesChangedHandler = null;
   }
   stopSpeaking();
   isTtsPlaying = false;
@@ -177,11 +182,16 @@ export function renderPracticeView(container, ctx, localUi = {}) {
             </button>
           </div>
           <div class="toolbar-group">
+            <label for="tts-voice-quick" class="sr-only">Chọn giọng đọc mẫu</label>
+            <select id="tts-voice-quick" class="select" style="width: auto; max-width: 240px; min-height: 36px; padding: 0.25rem 0.65rem; font-size: 0.84rem;" title="Chọn giọng tiếng Anh dễ nghe">
+              ${buildVoiceSelectOptionsHtml(settings.voiceName || '', settings.accent || 'en-US', Boolean(settings.geminiApiKey?.trim()))}
+            </select>
             <label for="tts-rate-select" class="sr-only">Tốc độ đọc mẫu</label>
             <select id="tts-rate-select" class="select" style="width: auto; min-height: 36px; padding: 0.25rem 0.65rem; font-size: 0.84rem;">
-              <option value="0.75" ${settings.speechRate === 0.75 ? 'selected' : ''}>Tốc độ 0.75x</option>
-              <option value="0.95" ${settings.speechRate === 0.95 ? 'selected' : ''}>Tốc độ 0.95x</option>
-              <option value="1.1" ${settings.speechRate === 1.1 ? 'selected' : ''}>Tốc độ 1.1x</option>
+              <option value="0.75" ${settings.speechRate === 0.75 ? 'selected' : ''}>0.75x (Rất chậm)</option>
+              <option value="0.85" ${settings.speechRate === 0.85 ? 'selected' : ''}>0.85x (Dễ học)</option>
+              <option value="0.95" ${settings.speechRate === 0.95 ? 'selected' : ''}>0.95x (Chuẩn)</option>
+              <option value="1.1" ${settings.speechRate === 1.1 ? 'selected' : ''}>1.1x (Nhanh)</option>
             </select>
             <button type="button" class="btn btn-soft btn-sm" id="btn-tts-play">
               ${ICONS.volume} Nghe đọc mẫu
@@ -240,8 +250,11 @@ export function renderPracticeView(container, ctx, localUi = {}) {
         </div>
 
         <div id="vi-translation-wrap" class="vi-translation-box" ${settings.showFullVi ? '' : 'hidden'}>
-          <div class="vi-translation-label">Bản dịch tiếng Việt (ngữ cảnh học thuật)</div>
-          <div id="vi-translation-text">${escapeHtml(slide.vi || 'Đang chuẩn bị bản dịch…')}</div>
+          <div class="vi-translation-label" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span>Bản dịch tiếng Việt (toàn đoạn)</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-retranslate-vi" style="min-height: 28px; padding: 0.15rem 0.6rem; font-size: 0.76rem;">Dịch lại</button>
+          </div>
+          <div id="vi-translation-text" style="white-space: pre-line;">${escapeHtml(slide.vi || 'Đang chuẩn bị bản dịch…')}</div>
         </div>
       </div>
     </section>
@@ -388,22 +401,27 @@ export function renderPracticeView(container, ctx, localUi = {}) {
   const fullViBtn = container.querySelector('#toggle-full-vi');
   const viWrap = container.querySelector('#vi-translation-wrap');
   const viTextEl = container.querySelector('#vi-translation-text');
-  const ensureFullVi = async () => {
-    if (slide.vi) {
+  const retranslateBtn = container.querySelector('#btn-retranslate-vi');
+  const ensureFullVi = async (force = false) => {
+    if (slide.vi && !force) {
       viTextEl.textContent = slide.vi;
       return;
     }
+    if (retranslateBtn) retranslateBtn.disabled = true;
     viTextEl.textContent = 'Đang dịch toàn đoạn sang tiếng Việt…';
-    const translated = await translateParagraphAsync(slide.en, settings);
+    const translated = await translateParagraphAsync(slide.en, { ...settings, forceRefresh: force });
+    if (retranslateBtn) retranslateBtn.disabled = false;
     if (translated) {
       slide.vi = translated;
       viTextEl.textContent = translated;
       ctx.persist();
     } else {
-      viTextEl.textContent = 'Chưa thể tự dịch (cần Internet hoặc thêm bản dịch trong mục Thư viện).';
+      viTextEl.textContent = 'Chưa thể tự dịch (vui lòng kiểm tra kết nối mạng rồi bấm “Dịch lại”).';
     }
   };
   if (settings.showFullVi && !slide.vi) ensureFullVi();
+
+  retranslateBtn?.addEventListener('click', () => ensureFullVi(true));
 
   fullViBtn?.addEventListener('click', () => {
     settings.showFullVi = !settings.showFullVi;
@@ -421,7 +439,28 @@ export function renderPracticeView(container, ctx, localUi = {}) {
     ctx.persist();
   });
 
-  // TTS Speed & Playback
+  // TTS Voice, Speed & Playback
+  const voiceQuickSelect = container.querySelector('#tts-voice-quick');
+  voiceQuickSelect?.addEventListener('change', () => {
+    settings.voiceName = voiceQuickSelect.value;
+    ctx.persist();
+    if (settings.voiceName.startsWith('gemini:') && !settings.geminiApiKey?.trim()) {
+      showToast('Giọng AI Studio cần Gemini API Key trong Cài đặt. Khi chưa có khóa, hệ thống sẽ tự dùng giọng máy rõ nhất.', 'warn', 4500);
+    }
+  });
+
+  if ('speechSynthesis' in window && voiceQuickSelect) {
+    activeVoicesChangedHandler = () => {
+      if (!document.body.contains(voiceQuickSelect)) return;
+      voiceQuickSelect.innerHTML = buildVoiceSelectOptionsHtml(
+        settings.voiceName || '',
+        settings.accent || 'en-US',
+        Boolean(settings.geminiApiKey?.trim())
+      );
+    };
+    window.speechSynthesis.addEventListener?.('voiceschanged', activeVoicesChangedHandler);
+  }
+
   const rateSelect = container.querySelector('#tts-rate-select');
   rateSelect?.addEventListener('change', () => {
     settings.speechRate = Number(rateSelect.value);

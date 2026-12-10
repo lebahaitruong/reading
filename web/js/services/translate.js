@@ -109,10 +109,77 @@ export async function lookupWordAsync(rawWord, { sentence = '', settings = {} } 
   }
 }
 
+function splitTextIntoChunks(text, maxLen = 900) {
+  const paragraphs = String(text || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+  const chunks = [];
+  for (const para of paragraphs) {
+    if (para.length <= maxLen) {
+      chunks.push(para);
+      continue;
+    }
+    const sentences = para.match(/[^.!?]+[.!?]*\s*/g) || [para];
+    let current = '';
+    for (const s of sentences) {
+      if ((current + s).length > maxLen && current.trim()) {
+        chunks.push(current.trim());
+        current = s;
+      } else {
+        current += s;
+      }
+    }
+    if (current.trim()) chunks.push(current.trim());
+  }
+  return chunks;
+}
+
+async function translateChunkWithGoogleFree(chunk) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(chunk)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Google Free HTTP ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.[0])) throw new Error('Unexpected Google Translate response');
+  const translated = data[0].map(part => (Array.isArray(part) ? part[0] : '')).join('').trim();
+  if (!translated) throw new Error('Empty Google Translate response');
+  return translated;
+}
+
+async function translateChunkWithMyMemory(chunk) {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
+  const data = await res.json();
+  const text = String(data?.responseData?.translatedText || '').trim();
+  if (!text || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(text)) {
+    throw new Error('MyMemory quota or limit reached');
+  }
+  return text;
+}
+
+async function translateWithBrowserBuiltIn(text) {
+  const TranslatorCtor = window.Translator || window.ai?.translator;
+  if (!TranslatorCtor?.create) return '';
+  try {
+    const translator = await TranslatorCtor.create({
+      sourceLanguage: 'en',
+      targetLanguage: 'vi'
+    });
+    const out = await translator.translate(text);
+    return String(out || '').trim();
+  } catch {
+    return '';
+  }
+}
+
 export async function translateParagraphAsync(enText, settings = {}) {
   const clean = String(enText || '').trim();
   if (!clean) return '';
 
+  const cacheKey = `para:${clean.slice(0, 120)}:${clean.length}`;
+  if (memCache[cacheKey] && !settings.forceRefresh) {
+    return memCache[cacheKey];
+  }
+
+  // 1. Optional Gemini API (only if the visitor entered their own key)
   if (settings.geminiApiKey) {
     try {
       const vi = await translateSentenceWithGemini({
@@ -120,24 +187,54 @@ export async function translateParagraphAsync(enText, settings = {}) {
         model: settings.geminiModel,
         sentence: clean
       });
-      if (vi) return vi;
+      if (vi) {
+        persistCacheEntry(cacheKey, vi);
+        return vi;
+      }
     } catch {
-      // fall through to free API
+      // fall through to 100% free public translation
     }
   }
 
+  // 2. Primary 100% free translation for everyone (Google Translate public gtx endpoint, chunked for long scripts)
   try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=en|vi`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.responseData?.translatedText) {
-        return data.responseData.translatedText.trim();
-      }
+    const chunks = splitTextIntoChunks(clean, 900);
+    const translatedChunks = [];
+    for (const chunk of chunks) {
+      translatedChunks.push(await translateChunkWithGoogleFree(chunk));
+    }
+    const joined = translatedChunks.join('\n\n').trim();
+    if (joined) {
+      persistCacheEntry(cacheKey, joined);
+      return joined;
     }
   } catch {
-    // offline fallback
+    // fall through to next free provider
   }
+
+  // 3. Free fallback: MyMemory (chunked <= 450 chars, rejecting quota warning strings)
+  try {
+    const chunks = splitTextIntoChunks(clean, 450);
+    const translatedChunks = [];
+    for (const chunk of chunks) {
+      translatedChunks.push(await translateChunkWithMyMemory(chunk));
+    }
+    const joined = translatedChunks.join('\n\n').trim();
+    if (joined) {
+      persistCacheEntry(cacheKey, joined);
+      return joined;
+    }
+  } catch {
+    // fall through to on-device browser translator
+  }
+
+  // 4. Free on-device Chrome Translator API (if available)
+  const localTranslated = await translateWithBrowserBuiltIn(clean);
+  if (localTranslated) {
+    persistCacheEntry(cacheKey, localTranslated);
+    return localTranslated;
+  }
+
   return '';
 }
 
